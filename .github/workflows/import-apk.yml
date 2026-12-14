@@ -1,0 +1,17 @@
+name: Import signed APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-apk.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL --retry 3 https://github.com/yash2122s/Max-ai-assistant/releases/download/android-release-fe58d74/app-release.apk -o app-release.apk
+          echo 'e8f4b3ad81da78ef6f2c8530f87e7aabe70eabf7bff6f54b09600b8590fe70a6  app-release.apk' | sha256sum -c -
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create android-release-fe58d74 app-release.apk --repo "$GITHUB_REPOSITORY" --title 'MAX Android 1.0' --notes 'Signed Android APK (version code 2). SHA-256 `e8f4b3ad81da78ef6f2c8530f87e7aabe70eabf7bff6f54b09600b8590fe70a6`'
